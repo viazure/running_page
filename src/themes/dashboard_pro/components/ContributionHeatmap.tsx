@@ -528,13 +528,12 @@ export function ContributionHeatmap({
             <div className="flex w-full min-w-0">
               <div className="w-3 shrink-0" aria-hidden />
               {monthPositions.map((m, i) => {
-                const nextStart = monthPositions[i + 1]?.weekIdx ?? grid.length;
-                const span = nextStart - m.weekIdx;
+                // Spread the 12 labels evenly across the fluid grid (dashboard_pro
+                // uses flex columns, so equal flex replaces upstream's fixed px).
                 return (
                   <div
                     key={i}
-                    className="min-w-0 truncate text-[10px] text-[var(--color-muted)] sm:text-xs"
-                    style={{ flex: `${span} 1 0` }}
+                    className="min-w-0 flex-1 truncate text-center text-[10px] text-[var(--color-muted)] sm:text-xs"
                   >
                     {locale === 'zh'
                       ? `${m.label}月`
@@ -572,6 +571,15 @@ export function ContributionHeatmap({
                   key={wi}
                   className="flex min-w-0 flex-1 flex-col gap-px sm:gap-[2px] md:gap-[3px]"
                 >
+                  {/* The first week may start mid-week; pad so days land on their weekday row */}
+                  {wi === 0 &&
+                    Array.from({ length: 7 - week.length }, (_, i) => (
+                      <div
+                        key={`pad-${i}`}
+                        className="aspect-square min-h-0 w-full"
+                        aria-hidden
+                      />
+                    ))}
                   {week.map((day, di) => {
                     const bgColor =
                       day.distance === 0
