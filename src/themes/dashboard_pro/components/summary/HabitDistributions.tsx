@@ -113,9 +113,13 @@ export function HabitDistributions({
             >
               <span
                 aria-hidden
-                className={`progress-habit-bar${peak ? 'is-peak' : ''}${
-                  on ? 'is-on' : ''
-                }`}
+                className={[
+                  'progress-habit-bar',
+                  peak ? 'is-peak' : '',
+                  on ? 'is-on' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 style={{ height: `${Math.max(3, (r.count / maxHour) * 100)}%` }}
               />
               <span className="progress-habit-tick">{r.hour}</span>

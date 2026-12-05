@@ -127,9 +127,13 @@ function PeriodCard({
                 {active ? (
                   <span
                     aria-hidden
-                    className={`summary-period-bar${peak ? 'is-peak' : ''}${
-                      on ? 'is-on' : ''
-                    }`}
+                    className={[
+                      'summary-period-bar',
+                      peak ? 'is-peak' : '',
+                      on ? 'is-on' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                     style={{ height: `${h}%` }}
                   />
                 ) : (
