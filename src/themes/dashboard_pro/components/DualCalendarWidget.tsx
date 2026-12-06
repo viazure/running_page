@@ -94,6 +94,26 @@ function ChevronRight() {
   );
 }
 
+/** Hollow circle between month chevrons — always occupies one slot so the
+ *  cluster never jumps when returning to the current month. */
+function MonthTodayCircle() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <circle cx="12" cy="12" r="6" />
+    </svg>
+  );
+}
+
 /** Distance view — classic diagonal ruler, horizontally flipped. */
 function DistanceIcon() {
   return (
@@ -376,23 +396,6 @@ export function DualCalendarWidget({
     onViewChange(d.getFullYear(), d.getMonth());
     setPickerOpen(false);
   };
-  // Same breakpoint as map dock / mobile chrome (≤1023px).
-  const [isCompactChrome, setIsCompactChrome] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(max-width: 1023px)').matches
-      : true
-  );
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1023px)');
-    const sync = () => setIsCompactChrome(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-  // Mobile EN short; desktop EN full. ZH is short either way.
-  const currentMonthLabel =
-    locale === 'zh' ? '本月' : isCompactChrome ? 'This mo.' : 'This month';
-
   return (
     <div className="card flex w-full min-w-0 flex-col p-5 md:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -421,17 +424,36 @@ export function DualCalendarWidget({
             >
               <ChevronLeft />
             </button>
-            {!viewingCurrentMonth ? (
-              <button
-                type="button"
-                onClick={goToCurrentMonth}
-                aria-label={locale === 'zh' ? '回本月' : 'This month'}
-                title={locale === 'zh' ? '回本月' : 'This month'}
-                className="cursor-pointer rounded-md px-1.5 text-[11px] font-medium whitespace-nowrap text-[var(--color-text)] hover:bg-[var(--color-card)]"
-              >
-                {currentMonthLabel}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              onClick={goToCurrentMonth}
+              disabled={viewingCurrentMonth}
+              aria-label={
+                viewingCurrentMonth
+                  ? locale === 'zh'
+                    ? '已是本月'
+                    : 'Already this month'
+                  : locale === 'zh'
+                    ? '回本月'
+                    : 'This month'
+              }
+              title={
+                viewingCurrentMonth
+                  ? locale === 'zh'
+                    ? '已是本月'
+                    : 'Already this month'
+                  : locale === 'zh'
+                    ? '回本月'
+                    : 'This month'
+              }
+              className={
+                viewingCurrentMonth
+                  ? 'cursor-default rounded-full p-1 text-[var(--color-muted)] opacity-40'
+                  : 'cursor-pointer rounded-full p-1 text-[var(--color-muted)] transition-colors duration-150 ease-out hover:bg-[var(--color-sunken)] hover:text-[var(--color-text)] focus-visible:ring-2 focus-visible:ring-[var(--color-muted)] focus-visible:outline-none'
+              }
+            >
+              <MonthTodayCircle />
+            </button>
             <button
               type="button"
               onClick={nextMonth}
