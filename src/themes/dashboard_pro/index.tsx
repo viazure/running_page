@@ -169,7 +169,6 @@ function MapFallback({
       className={`card flex flex-col items-center justify-center gap-1 px-4 text-center text-sm text-[var(--color-muted)] ${className}`}
     >
       <span>{t('mapUnavailable')}</span>
-      <span className="text-[11px]">{t('mapUnavailableHint')}</span>
     </div>
   );
 }
