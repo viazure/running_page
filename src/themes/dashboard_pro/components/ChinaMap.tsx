@@ -132,6 +132,12 @@ export function ChinaMap({
   }, [activities]);
 
   const visitedCount = provinceCount.size;
+  // Denominator excludes non-province geometry (nine-dash line 100000_JD has an
+  // empty name). Keep that feature in `features` so it is still drawn on the map.
+  const provinceTotal = useMemo(
+    () => features.filter((f) => Boolean(f.properties.name)).length,
+    [features]
+  );
   const displayProvince = hoveredProvince ?? selectedProvince;
   const displayCount = displayProvince
     ? (provinceCount.get(displayProvince) ?? 0)
@@ -290,8 +296,7 @@ export function ChinaMap({
                 {visitedCount}
               </span>
               <span>
-                / {features.length || 35}{' '}
-                {locale === 'zh' ? '省份' : 'provinces'}
+                / {provinceTotal || 34} {locale === 'zh' ? '省份' : 'provinces'}
               </span>
             </>
           )}
